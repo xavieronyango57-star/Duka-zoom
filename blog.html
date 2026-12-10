@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duka Zoom Blog: tips, guides and updates</title>
+<meta name="description" content="Guides and updates from Duka Zoom, Nairobi: how to order, pay and get delivery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F7F1;--ink:#16231C;--soft:#4E5B52;--teal:#0F766E;--teal-dark:#0B5C56;--amber:#F2A93B;--card:#fff;--line:#DCE3D8}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+header{background:var(--teal);color:#fff}.bar{max-width:880px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.logo{font:700 21px "Space Grotesk",sans-serif;color:#fff;text-decoration:none}.grow{flex:1}
+.shop{background:var(--amber);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:22px}
+main{max-width:880px;margin:0 auto;padding:26px 20px 90px}
+h1{font:700 30px "Space Grotesk",sans-serif;margin-bottom:4px}.sub{color:var(--soft);margin-bottom:20px}
+.post{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;color:inherit;text-decoration:none}
+.post:hover{border-color:var(--teal)}.post h2{font:600 20px "Space Grotesk",sans-serif;margin-bottom:2px}.date{color:var(--soft);font-size:13px}
+.post p{margin-top:6px;color:#33423A}.more{color:var(--teal-dark);font-weight:600;font-size:14px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+article h1{font-size:28px}article h2{font:600 21px "Space Grotesk",sans-serif;margin:22px 0 6px}article p{margin:10px 0}article ul{margin:10px 0 10px 22px}article li{margin:4px 0}
+.back{display:inline-block;margin-bottom:14px;color:var(--teal-dark);font-weight:600;text-decoration:none;cursor:pointer}
+.cta{margin-top:22px;padding:16px;background:#EAF2E9;border:1px solid var(--teal);border-radius:12px}.cta a{color:var(--teal-dark);font-weight:700}
+.msg{color:var(--soft);padding:20px 0}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="logo" href="./">🛍 Duka Zoom</a><span class="grow"></span><a class="shop" href="./">Shop now</a></div></header>
+<main id="main"><div class="msg">Loading…</div></main>
+<script>
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbw-OaVKDCtDG2TpuR873_XCwWtR86qjDQV9lfmwxMRjatBCPj_jgj-HMQi93vCoTxf9/exec';
+  var posts=[],$=document.getElementById('main');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var nice=function(d){if(!d)return '';var x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+
+  function jsonp(url,params){return new Promise(function(res,rej){var cb='bcb'+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement('script');
+    var t=setTimeout(function(){done();rej(new Error('timeout'))},15000);function done(){clearTimeout(t);delete window[cb];s.remove()}
+    window[cb]=function(d){done();res(d)};s.onerror=function(){done();rej(new Error('network'))};
+    s.src=url+'?'+new URLSearchParams(Object.assign({},params,{callback:cb})).toString();document.body.appendChild(s)})}
+
+  // Body text: blank line = new paragraph, "# " = heading, "- " lines = bullets.
+  function body(t){return String(t||'').split(/\n\s*\n/).map(function(b){var lines=b.split('\n').map(function(l){return l.trim()}).filter(Boolean);if(!lines.length)return '';
+    if(lines[0].indexOf('# ')===0){var h='<h2>'+esc(lines[0].slice(2))+'</h2>';var rest=lines.slice(1);return h+(rest.length?list(rest):'')}
+    return list(lines)}).join('')}
+  function list(lines){if(lines.every(function(l){return l.indexOf('- ')===0}))return '<ul>'+lines.map(function(l){return '<li>'+esc(l.slice(2))+'</li>'}).join('')+'</ul>';
+    var out='',cur=[];lines.forEach(function(l){if(l.indexOf('- ')===0){if(cur.length&&cur[0].indexOf('- ')!==0){out+='<p>'+cur.map(esc).join('<br>')+'</p>';cur=[]}cur.push(l)}
+      else{if(cur.length&&cur[0].indexOf('- ')===0){out+='<ul>'+cur.map(function(x){return '<li>'+esc(x.slice(2))+'</li>'}).join('')+'</ul>';cur=[]}cur.push(l)}});
+    if(cur.length)out+=cur[0].indexOf('- ')===0?'<ul>'+cur.map(function(x){return '<li>'+esc(x.slice(2))+'</li>'}).join('')+'</ul>':'<p>'+cur.map(esc).join('<br>')+'</p>';return out}
+
+  function home(){document.title='Duka Zoom Blog: tips, guides and updates';
+    $.innerHTML='<h1>Duka Zoom Blog</h1><p class="sub">Guides and updates to help you shop with us.</p>'+(posts.length?posts.map(function(p){
+      return '<a class="post" href="#p'+p.id+'"><h2>'+esc(p.title)+'</h2><div class="date">'+nice(p.date)+'</div>'+(p.summary?'<p>'+esc(p.summary)+'</p>':'')+'<span class="more">Read more →</span></a>'}).join(''):'<div class="msg">No posts yet. Please check back soon.</div>')}
+  function show(id){var p=posts.filter(function(x){return 'p'+x.id===id})[0];if(!p){home();return}document.title=p.title+' | Duka Zoom Blog';window.scrollTo(0,0);
+    $.innerHTML='<a class="back" href="#">← All posts</a><article><h1>'+esc(p.title)+'</h1><div class="date">'+nice(p.date)+'</div>'+body(p.body)+
+      '<div class="cta">Ready to order? <a href="./">Shop on Duka Zoom</a> and get it delivered.</div></article>'}
+  function route(){var h=location.hash.slice(1);if(h)show(h);else home()}
+  window.addEventListener('hashchange',route);
+
+  jsonp(API,{action:'getPosts'}).then(function(d){posts=(d&&d.status==='ok'&&d.posts)||[];route()})
+    .catch(function(){$.innerHTML='<h1>Duka Zoom Blog</h1><div class="msg">We could not load the posts right now. Please try again, or <a href="./">visit the shop</a>.</div>'});
+})();
+</script>
+</body>
+</html>
